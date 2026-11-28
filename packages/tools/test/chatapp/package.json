@@ -9,16 +9,22 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@ai-sdk/react": "3.0.160",
+    "@ai-sdk/react": "3.0.342",
     "@posthog/ai": "^7.3.0",
-    "@supermemory/tools": "1.4.1",
-    "ai": "6.0.158",
-    "next": "16.0.0",
+    "@supermemory/tools": "2.3.0",
+    "ai": "6.0.339",
+    "geist": "^1.9.2",
+    "next": "16.4.6",
     "openai": "^4.104.0",
     "posthog-node": "^5.0.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "zod": "^4.1.8"
+  },
+  "overrides": {
+    "browserslist": "^4.29.6",
+    "postcss": "^8.5.23",
+    "protobufjs": "^7.6.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -26,11 +32,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.0.0",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5"
-  },
-  "overrides": {
-    "ai": "6.0.158"
   }
 }

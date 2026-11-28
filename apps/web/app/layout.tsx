@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next"
-import { Space_Grotesk } from "next/font/google"
 import "../globals.css"
 import "@ui/globals.css"
 import { AuthProvider } from "@lib/auth-context"
@@ -12,11 +11,6 @@ import { Toaster } from "@ui/components/sonner"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 import { ThemeProvider } from "@/lib/theme-provider"
 import { PromoCodeCapture } from "@/hooks/use-promo-code"
-
-const font = Space_Grotesk({
-	subsets: ["latin"],
-	variable: "--font-sans",
-})
 
 export const metadata: Metadata = {
 	metadataBase: new URL("https://app.supermemory.ai"),
@@ -78,7 +72,7 @@ export default function RootLayout({
 				)}
 			</head>
 			<body
-				className={`${font.variable} antialiased overflow-x-hidden`}
+				className="web-fonts antialiased overflow-x-hidden"
 				suppressHydrationWarning
 			>
 				<ThemeProvider

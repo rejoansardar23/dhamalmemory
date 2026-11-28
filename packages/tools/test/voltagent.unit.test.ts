@@ -24,22 +24,33 @@ describe("VoltAgent memory context", () => {
 
 		const args = {
 			agent: { name: "test-agent" },
-			context: {
-				input: { messages: [{ role: "user", content: "Remember me" }] },
-			},
+			rawMessages: [
+				{
+					id: "user",
+					role: "user",
+					parts: [{ type: "text", text: "Remember me" }],
+				},
+			],
 			messages: [
 				{
 					id: "system",
 					role: "system",
-					content:
-						'Be helpful.\n\n<supermemory context="user-memories" readonly>\nStale profile fact\n</supermemory>',
-					parts: [],
+					parts: [
+						{
+							type: "text",
+							text: 'Be helpful.\n\n<supermemory context="user-memories" readonly>\nStale profile fact\n</supermemory>',
+						},
+					],
 				},
 			],
-		} as Parameters<NonNullable<typeof hooks.onPrepareMessages>>[0]
+		} as unknown as Parameters<NonNullable<typeof hooks.onPrepareMessages>>[0]
 		const result = await hooks.onPrepareMessages?.(args)
 
-		const content = String(result?.messages?.[0]?.content ?? "")
+		const content =
+			result?.messages?.[0]?.parts
+				.filter((part) => part.type === "text")
+				.map((part) => part.text)
+				.join("") ?? ""
 		expect(content).toContain("Be helpful.")
 		expect(content).toContain("Fresh profile fact")
 		expect(content).not.toContain("Stale profile fact")

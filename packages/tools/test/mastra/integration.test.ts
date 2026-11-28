@@ -116,6 +116,7 @@ describe.skipIf(!shouldRunIntegration)(
 				]
 
 				const args: ProcessInputArgs = {
+					state: {},
 					messages,
 					systemMessages: [],
 					messageList,
@@ -143,6 +144,7 @@ describe.skipIf(!shouldRunIntegration)(
 
 				const messageList = createIntegrationMessageList()
 				const args: ProcessInputArgs = {
+					state: {},
 					messages: [
 						createMessage(
 							"user",
@@ -187,6 +189,7 @@ describe.skipIf(!shouldRunIntegration)(
 
 				const messageList = createIntegrationMessageList()
 				const args: ProcessInputArgs = {
+					state: {},
 					messages: [createMessage("user", "Full mode test query")],
 					systemMessages: [],
 					messageList,
@@ -229,6 +232,7 @@ describe.skipIf(!shouldRunIntegration)(
 				]
 
 				const args1: ProcessInputArgs = {
+					state: {},
 					messages,
 					systemMessages: [],
 					messageList: createIntegrationMessageList(),
@@ -243,6 +247,7 @@ describe.skipIf(!shouldRunIntegration)(
 				).length
 
 				const args2: ProcessInputArgs = {
+					state: {},
 					messages,
 					systemMessages: [],
 					messageList: createIntegrationMessageList(),
@@ -278,6 +283,7 @@ describe.skipIf(!shouldRunIntegration)(
 
 				const messageList = createIntegrationMessageList()
 				const args: ProcessInputArgs = {
+					state: {},
 					messages: [createMessage("user", "Custom template test")],
 					systemMessages: [],
 					messageList,
@@ -307,6 +313,7 @@ describe.skipIf(!shouldRunIntegration)(
 				})
 
 				const args: ProcessOutputResultArgs = {
+					state: {},
 					messages: [
 						createMessage("user", "Hello from Mastra integration test"),
 						createMessage("assistant", "Hi! I'm responding to the test."),
@@ -340,6 +347,7 @@ describe.skipIf(!shouldRunIntegration)(
 				})
 
 				const args: ProcessOutputResultArgs = {
+					state: {},
 					messages: [
 						createMessage("user", "This should not be saved"),
 						createMessage("assistant", "Agreed"),
@@ -377,6 +385,7 @@ describe.skipIf(!shouldRunIntegration)(
 				requestContext.set(MASTRA_THREAD_ID_KEY, contextThreadId)
 
 				const args: ProcessOutputResultArgs = {
+					state: {},
 					messages: [
 						createMessage("user", "Test with RequestContext threadId"),
 						createMessage("assistant", "Got it!"),
@@ -413,6 +422,7 @@ describe.skipIf(!shouldRunIntegration)(
 
 				const messageList = createIntegrationMessageList()
 				const inputArgs: ProcessInputArgs = {
+					state: {},
 					messages: [createMessage("user", "Test processors factory")],
 					systemMessages: [],
 					messageList,
@@ -424,6 +434,7 @@ describe.skipIf(!shouldRunIntegration)(
 				expect(messageList.addSystem).toHaveBeenCalled()
 
 				const outputArgs: ProcessOutputResultArgs = {
+					state: {},
 					messages: [
 						createMessage("user", "Test processors factory"),
 						createMessage("assistant", "Response"),
@@ -466,6 +477,7 @@ describe.skipIf(!shouldRunIntegration)(
 				if (inputProcessor?.processInput) {
 					const messageList = createIntegrationMessageList()
 					const args: ProcessInputArgs = {
+						state: {},
 						messages: [createMessage("user", "Wrapper test")],
 						systemMessages: [],
 						messageList,
@@ -530,6 +542,7 @@ describe.skipIf(!shouldRunIntegration)(
 
 				const messageList = createIntegrationMessageList()
 				const args: ProcessInputArgs = {
+					state: {},
 					messages: [createMessage("user", "Verbose mode test")],
 					systemMessages: [],
 					messageList,
@@ -554,6 +567,7 @@ describe.skipIf(!shouldRunIntegration)(
 				})
 
 				const args: ProcessInputArgs = {
+					state: {},
 					messages: [createMessage("user", "Base URL test")],
 					systemMessages: [],
 					messageList: createIntegrationMessageList(),
@@ -588,6 +602,7 @@ describe.skipIf(!shouldRunIntegration)(
 
 				const messageList = createIntegrationMessageList()
 				const args: ProcessInputArgs = {
+					state: {},
 					messages: [createMessage("user", "Invalid key test")],
 					systemMessages: [],
 					messageList,
@@ -610,6 +625,7 @@ describe.skipIf(!shouldRunIntegration)(
 				})
 
 				const args: ProcessOutputResultArgs = {
+					state: {},
 					messages: [
 						createMessage("user", "Error test"),
 						createMessage("assistant", "Response"),

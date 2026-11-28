@@ -1,5 +1,6 @@
 "use client"
 
+import { extractCreatedKey } from "@/lib/api-key-result"
 import { dmSans125ClassName } from "@/lib/fonts"
 import { formatRelativeTime } from "@/components/settings/sync-utils"
 import { cn } from "@lib/utils"
@@ -119,21 +120,6 @@ function formatExpiresLabel(expiresAt: string | null): string {
 	if (Number.isNaN(date.getTime())) return "—"
 	if (date.getTime() <= Date.now()) return "Expired"
 	return date.toLocaleDateString()
-}
-
-function extractCreatedKey(result: unknown): string {
-	if (!result || typeof result !== "object") {
-		throw new Error("API key missing from response")
-	}
-	const r = result as {
-		key?: string
-		data?: { key?: string }
-		error?: { message?: string }
-	}
-	if (r.error?.message) throw new Error(r.error.message)
-	const key = r.key ?? r.data?.key
-	if (!key) throw new Error("API key missing from response")
-	return key
 }
 
 export default function ApiKeys({

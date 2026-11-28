@@ -16,7 +16,7 @@ async function testBasicProfile() {
 	console.log("✓ Dynamic profile:", profile.profile.dynamic.length, "items")
 	console.log(
 		"✓ Search results:",
-		profile.searchResults.results.length,
+		profile.searchResults?.results.length ?? 0,
 		"items",
 	)
 }
@@ -60,6 +60,14 @@ async function testBuildingContext() {
 		q: conversation.at(-1)!.content,
 	})
 
+	const relevantMemories = (profile.searchResults?.results ?? [])
+		.flatMap((result) => {
+			if (result && typeof result === "object" && "content" in result) {
+				return typeof result.content === "string" ? [result.content] : []
+			}
+			return []
+		})
+		.join("\n")
 	const context = `User Profile:
 ${profile.profile.static.join("\n")}
 
@@ -67,7 +75,7 @@ Recent Context:
 ${profile.profile.dynamic.join("\n")}
 
 Relevant Memories:
-${profile.searchResults.results.map((r) => r.content).join("\n")}`
+${relevantMemories}`
 
 	console.log("✓ Built context:", context.length, "chars")
 
@@ -90,4 +98,7 @@ async function main() {
 	console.log("✅ All user profile tests passed!")
 }
 
-main().catch(console.error)
+main().catch((error) => {
+	console.error(error)
+	process.exitCode = 1
+})

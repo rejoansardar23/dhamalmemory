@@ -25,6 +25,14 @@ async function main() {
 
 	console.log("Profile response:", JSON.stringify(profile, null, 2))
 
+	const relevantMemories = (profile.searchResults?.results ?? [])
+		.flatMap((result) => {
+			if (result && typeof result === "object" && "content" in result) {
+				return typeof result.content === "string" ? [result.content] : []
+			}
+			return []
+		})
+		.join("\n")
 	const context = `Static profile:
 ${profile.profile.static.join("\n")}
 
@@ -32,7 +40,7 @@ Dynamic profile:
 ${profile.profile.dynamic.join("\n")}
 
 Relevant memories:
-${profile.searchResults?.results.map((r) => r.content).join("\n")}`
+${relevantMemories}`
 
 	console.log("\n2. Built context:", context)
 
@@ -54,4 +62,7 @@ ${profile.searchResults?.results.map((r) => r.content).join("\n")}`
 	console.log("\n✅ Quickstart TypeScript test passed!")
 }
 
-main().catch(console.error)
+main().catch((error) => {
+	console.error(error)
+	process.exitCode = 1
+})

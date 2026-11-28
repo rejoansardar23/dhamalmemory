@@ -1603,13 +1603,13 @@ export function ChatSidebar({
 			now.getDate(),
 		).getTime()
 		const day = 86_400_000
-		const buckets: Array<{ label: string; items: typeof threads }> = [
-			{ label: "Today", items: [] },
-			{ label: "Yesterday", items: [] },
-			{ label: "Previous 7 days", items: [] },
-			{ label: "Previous 30 days", items: [] },
-			{ label: "Older", items: [] },
-		]
+		const buckets = [
+			{ label: "Today", items: [] as typeof threads },
+			{ label: "Yesterday", items: [] as typeof threads },
+			{ label: "Previous 7 days", items: [] as typeof threads },
+			{ label: "Previous 30 days", items: [] as typeof threads },
+			{ label: "Older", items: [] as typeof threads },
+		] as const
 		for (const t of filtered) {
 			const ts = new Date(t.updatedAt).getTime()
 			if (ts >= startOfToday) buckets[0].items.push(t)

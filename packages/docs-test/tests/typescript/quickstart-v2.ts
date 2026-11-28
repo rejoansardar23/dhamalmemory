@@ -86,11 +86,9 @@ offsite city are common picks. Tokyo offsites often inspire travel-themed gifts.
 	})
 	console.log("  total:", rag.total, "timing:", rag.timing)
 	for (const hit of rag.results) {
-		console.log("  hit:", (hit as any).title ?? hit.id)
-		const chunks = (hit as any).chunks ?? []
-		for (const chunk of chunks.slice(0, 2)) {
-			const text = chunk.content ?? chunk.chunk ?? JSON.stringify(chunk)
-			console.log("    chunk:", String(text).slice(0, 120).replace(/\n/g, " "))
+		console.log("  hit:", hit.title ?? hit.documentId)
+		for (const chunk of hit.chunks.slice(0, 2)) {
+			console.log("    chunk:", chunk.content.slice(0, 120).replace(/\n/g, " "))
 		}
 	}
 	if (rag.total === 0 && rag.results.length === 0) {

@@ -1,6 +1,6 @@
 "use client"
 
-import { signIn, useSession } from "@lib/auth"
+import { authClient, signIn, useSession } from "@lib/auth"
 import { usePostHog } from "@lib/posthog"
 import { TextSeparator } from "@ui/components/text-separator"
 import { ExternalAuthButton } from "@ui/button/external-auth"
@@ -651,10 +651,14 @@ export default function LoginPage() {
 																provider: "agentid",
 															})
 															setPendingLoginMethod("agentid")
-															signIn
-																.oauth2({
-																	callbackURL: getCallbackURL(),
-																	providerId: "agentid",
+															authClient
+																.$fetch("/sign-in/oauth2", {
+																	method: "POST",
+																	throw: true,
+																	body: {
+																		callbackURL: getCallbackURL(),
+																		providerId: "agentid",
+																	},
 																})
 																.catch((err: unknown) => {
 																	setError(getErrorMessage(err))

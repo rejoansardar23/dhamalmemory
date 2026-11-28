@@ -45,15 +45,13 @@ const ICONS: Record<string, string> = {
 	mcp: '<svg viewBox="0 0 24 24"><path fill="#eef3ff" fill-rule="evenodd" d="M15.688 2.343a2.588 2.588 0 00-3.61 0l-9.626 9.44a.863.863 0 01-1.203 0 .823.823 0 010-1.18l9.626-9.44a4.313 4.313 0 016.016 0 4.116 4.116 0 011.204 3.54 4.3 4.3 0 013.609 1.18l.05.05a4.115 4.115 0 010 5.9l-8.706 8.537a.274.274 0 000 .393l1.788 1.754a.823.823 0 010 1.18.863.863 0 01-1.203 0l-1.788-1.753a1.92 1.92 0 010-2.754l8.706-8.538a2.47 2.47 0 000-3.54l-.05-.049a2.588 2.588 0 00-3.607-.003l-7.172 7.034-.002.002-.098.097a.863.863 0 01-1.204 0 .823.823 0 010-1.18l7.273-7.133a2.47 2.47 0 00-.003-3.537z M14.485 4.703a.823.823 0 000-1.18.863.863 0 00-1.204 0l-7.119 6.982a4.115 4.115 0 000 5.9 4.314 4.314 0 006.016 0l7.12-6.982a.823.823 0 000-1.18.863.863 0 00-1.204 0l-7.119 6.982a2.588 2.588 0 01-3.61 0 2.47 2.47 0 010-3.54l7.12-6.982z"/></svg>',
 }
 const INTEG: {
-	key?: string
+	key: string
 	label?: string
 	sub?: string
-	ring: number
+	ring: 0 | 1
 	ang: number
 	size: number
 	dim: boolean
-	_x?: number
-	_y?: number
 }[] = [
 	{ ring: 0, ang: 0.0, size: 80, dim: false, key: "claude" },
 	{ ring: 0, ang: 60.0, size: 80, dim: false, key: "openai" },
@@ -76,8 +74,8 @@ const DW = 780
 const DH = 1024
 const CX = 390
 const CY = 512
-const RR = [200, 335]
-const SPEED = [1.0, 0.78]
+const RR = [200, 335] as const
+const SPEED = [1.0, 0.78] as const
 const DRAW: [number, number, number, string][] = [
 	[125, 0.28, 1.7, "#74a8f6"],
 	[200, 0.18, 1.9, "#4389ff"],
@@ -134,13 +132,13 @@ export default function OrbitMemory({
 
 	useEffect(() => {
 		const stage = stageRef.current
-		if (!stage) return
+		const track = trackRef.current
+		const dtrack = dtrackRef.current
+		if (!stage || !track || !dtrack) return
 		const nodes = tileRefs.current
-		const track = trackRef.current!
 		const cms = cmRefs.current
 		const cmgs = cmgRefs.current
 		const grads = gradRefs.current
-		const dtrack = dtrackRef.current!
 		const oms = omRefs.current
 		const omgs = omgRefs.current
 		const ogrs = ogRefs.current
@@ -163,27 +161,31 @@ export default function OrbitMemory({
 			el.setAttribute("x2", bx.toFixed(1))
 			el.setAttribute("y2", by.toFixed(1))
 		}
+		const tiles = INTEG.map((item, index) => ({ ...item, index, x: CX, y: CY }))
+		const incoming = tiles.filter((tile) => tile.ring === 0)
+		const outgoing = tiles.filter((tile) => tile.ring === 1)
+		type Tile = (typeof tiles)[number]
+
 		const hideConn = () => {
 			track.setAttribute("stroke-opacity", "0")
 			dtrack.setAttribute("stroke-opacity", "0")
 			for (let k = 0; k < NC; k++) {
-				cms[k].setAttribute("opacity", "0")
-				cmgs[k].setAttribute("opacity", "0")
-				oms[k].setAttribute("opacity", "0")
-				omgs[k].setAttribute("opacity", "0")
+				cms[k]?.setAttribute("opacity", "0")
+				cmgs[k]?.setAttribute("opacity", "0")
+				oms[k]?.setAttribute("opacity", "0")
+				omgs[k]?.setAttribute("opacity", "0")
 			}
 		}
 		let angle = 0
 		const place = () => {
-			for (let i = 0; i < INTEG.length; i++) {
-				const it = INTEG[i]
-				const a = ((it.ang + angle * SPEED[it.ring]) * Math.PI) / 180
-				const R = RR[it.ring]
-				const ux = CX + R * Math.cos(a)
-				const uy = CY + R * Math.sin(a)
-				it._x = ux
-				it._y = uy
-				const n = nodes[i]
+			for (const tile of tiles) {
+				const a = ((tile.ang + angle * SPEED[tile.ring]) * Math.PI) / 180
+				const radius = RR[tile.ring]
+				const ux = CX + radius * Math.cos(a)
+				const uy = CY + radius * Math.sin(a)
+				tile.x = ux
+				tile.y = uy
+				const n = nodes[tile.index]
 				if (n)
 					n.style.transform = `translate(-50%,-50%) translate(${((ux - CX) * scale).toFixed(2)}px,${((uy - CY) * scale).toFixed(2)}px)`
 			}
@@ -197,16 +199,10 @@ export default function OrbitMemory({
 		const RECV = 2000
 		const SEND = 2000
 		const DISC = 700
-		const INN: number[] = []
-		const OUT: number[] = []
-		for (let i = 0; i < INTEG.length; i++) {
-			;(INTEG[i].ring === 0 ? INN : OUT).push(i)
-		}
 		let phase = "orbit"
 		let pT0 = 0
 		let ci = 0
-		let src = -1
-		let dst = -1
+		let connection: { source: Tile; destination: Tile } | undefined
 		let last = 0
 		let raf = 0
 		let lastPing = 0
@@ -259,12 +255,16 @@ export default function OrbitMemory({
 				const ay = pyc - uy * HL
 				const bx = pxc + ux * HL
 				const by = pyc + uy * HL
-				setLine(gr[k], ax, ay, bx, by)
-				setLine(cr[k], ax, ay, bx, by)
-				setLine(gl[k], ax, ay, bx, by)
+				const gradient = gr[k]
+				const core = cr[k]
+				const glow = gl[k]
+				if (!gradient || !core || !glow) continue
+				setLine(gradient, ax, ay, bx, by)
+				setLine(core, ax, ay, bx, by)
+				setLine(glow, ax, ay, bx, by)
 				const o = Math.sin(f * Math.PI) * P
-				cr[k].setAttribute("opacity", o.toFixed(2))
-				gl[k].setAttribute("opacity", (0.6 * o).toFixed(2))
+				core.setAttribute("opacity", o.toFixed(2))
+				glow.setAttribute("opacity", (0.6 * o).toFixed(2))
 			}
 		}
 		const frame = (now: number) => {
@@ -274,30 +274,32 @@ export default function OrbitMemory({
 			if (!pT0) pT0 = now
 			const pt = now - pT0
 			if (phase === "orbit" && pt > ORBIT) {
-				phase = "receive"
-				pT0 = now
-				src = INN[(ci * 5) % INN.length]
-				dst = OUT[(ci * 7) % OUT.length]
-				ci++
-				nodes[src]?.classList.add("sm-active")
-				stage.style.setProperty(
-					"--cm",
-					`rgb(${ACCENT[INTEG[src].key!] || "91,157,255"})`,
-				)
-			} else if (phase === "receive" && pt > RECV) {
+				const source = incoming[(ci * 5) % incoming.length]
+				const destination = outgoing[(ci * 7) % outgoing.length]
+				if (source && destination) {
+					connection = { source, destination }
+					phase = "receive"
+					pT0 = now
+					ci++
+					nodes[source.index]?.classList.add("sm-active")
+					stage.style.setProperty(
+						"--cm",
+						`rgb(${ACCENT[source.key] ?? "91,157,255"})`,
+					)
+				}
+			} else if (connection && phase === "receive" && pt > RECV) {
 				phase = "send"
 				pT0 = now
-				nodes[dst]?.classList.add("sm-active")
-			} else if (phase === "send" && pt > SEND) {
+				nodes[connection.destination.index]?.classList.add("sm-active")
+			} else if (connection && phase === "send" && pt > SEND) {
 				phase = "disconnect"
 				pT0 = now
-				nodes[src]?.classList.remove("sm-active")
-				nodes[dst]?.classList.remove("sm-active")
+				nodes[connection.source.index]?.classList.remove("sm-active")
+				nodes[connection.destination.index]?.classList.remove("sm-active")
 			} else if (phase === "disconnect" && pt > DISC) {
 				phase = "orbit"
 				pT0 = now
-				src = -1
-				dst = -1
+				connection = undefined
 			}
 			angle += BASE * dt
 			place()
@@ -305,7 +307,7 @@ export default function OrbitMemory({
 				ping()
 				lastPing = now
 			}
-			if (src < 0) {
+			if (!connection) {
 				hideConn()
 			} else {
 				const cpt = now - pT0
@@ -318,8 +320,8 @@ export default function OrbitMemory({
 				seg(
 					now,
 					track,
-					INTEG[src]._x!,
-					INTEG[src]._y!,
+					connection.source.x,
+					connection.source.y,
 					ps,
 					grads,
 					cms,
@@ -330,8 +332,8 @@ export default function OrbitMemory({
 				seg(
 					now,
 					dtrack,
-					INTEG[dst]._x!,
-					INTEG[dst]._y!,
+					connection.destination.x,
+					connection.destination.y,
 					pd,
 					ogrs,
 					oms,
@@ -489,7 +491,7 @@ export default function OrbitMemory({
 			<div className="sm-tiles">
 				{INTEG.map((it, i) => (
 					<div
-						key={it.key ?? it.label}
+						key={it.key}
 						ref={(el) => {
 							if (el) tileRefs.current[i] = el
 						}}
@@ -499,7 +501,7 @@ export default function OrbitMemory({
 								width: `${((it.size / DW) * 100).toFixed(3)}cqmin`,
 								height: `${((it.size / DW) * 100).toFixed(3)}cqmin`,
 								["--s" as unknown as string]: `${((it.size / DW) * 100).toFixed(3)}cqmin`,
-								["--ac" as unknown as string]: ACCENT[it.key!] || "47,123,255",
+								["--ac" as unknown as string]: ACCENT[it.key] || "47,123,255",
 							} as React.CSSProperties
 						}
 					>
@@ -508,7 +510,7 @@ export default function OrbitMemory({
 								<span
 									className="sm-glyph"
 									// biome-ignore lint/security/noDangerouslySetInnerHtml: static, vetted inline brand SVG markup
-									dangerouslySetInnerHTML={{ __html: ICONS[it.key!] }}
+									dangerouslySetInnerHTML={{ __html: ICONS[it.key] ?? "" }}
 								/>
 								<span className="sm-gsub">{it.sub}</span>
 							</span>
@@ -518,7 +520,7 @@ export default function OrbitMemory({
 							<span
 								className="sm-glyph"
 								// biome-ignore lint/security/noDangerouslySetInnerHtml: static, vetted inline brand SVG markup
-								dangerouslySetInnerHTML={{ __html: ICONS[it.key!] }}
+								dangerouslySetInnerHTML={{ __html: ICONS[it.key] ?? "" }}
 							/>
 						)}
 					</div>

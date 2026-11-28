@@ -27,7 +27,10 @@ export function areUIMessageArraysEqual(
 			return false
 		}
 
-		if (msgA.content !== msgB.content) return false
+		// Older saved chats may still have a legacy top-level content field.
+		const contentA = "content" in msgA ? msgA.content : undefined
+		const contentB = "content" in msgB ? msgB.content : undefined
+		if (contentA !== contentB) return false
 
 		if (JSON.stringify(msgA.parts) !== JSON.stringify(msgB.parts)) {
 			return false

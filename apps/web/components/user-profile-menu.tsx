@@ -78,11 +78,13 @@ export function UserProfileMenu({
 	if (!user) return null
 
 	const initials = (() => {
-		if (user.name) {
-			const parts = user.name.trim().split(/\s+/)
-			return parts.length >= 2
-				? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
-				: parts[0].slice(0, 2).toUpperCase()
+		const parts = user.name?.trim().split(/\s+/) ?? []
+		const first = parts[0]
+		const last = parts.at(-1)
+		if (first) {
+			return parts.length > 1 && last
+				? (first.charAt(0) + last.charAt(0)).toUpperCase()
+				: first.slice(0, 2).toUpperCase()
 		}
 		if (user.email) return user.email.slice(0, 2).toUpperCase()
 		return "SM"

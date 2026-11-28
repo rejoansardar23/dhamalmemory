@@ -43,37 +43,9 @@ export function createToast(state: ToastState): HTMLElement {
       @font-face {
         font-family: 'Space Grotesk';
         font-style: normal;
-        font-weight: 300;
+        font-weight: 300 700;
         font-display: swap;
-        src: url('${chrome.runtime.getURL("fonts/SpaceGrotesk-Light.ttf")}') format('truetype');
-      }
-      @font-face {
-        font-family: 'Space Grotesk';
-        font-style: normal;
-        font-weight: 400;
-        font-display: swap;
-        src: url('${chrome.runtime.getURL("fonts/SpaceGrotesk-Regular.ttf")}') format('truetype');
-      }
-      @font-face {
-        font-family: 'Space Grotesk';
-        font-style: normal;
-        font-weight: 500;
-        font-display: swap;
-        src: url('${chrome.runtime.getURL("fonts/SpaceGrotesk-Medium.ttf")}') format('truetype');
-      }
-      @font-face {
-        font-family: 'Space Grotesk';
-        font-style: normal;
-        font-weight: 600;
-        font-display: swap;
-        src: url('${chrome.runtime.getURL("fonts/SpaceGrotesk-SemiBold.ttf")}') format('truetype');
-      }
-      @font-face {
-        font-family: 'Space Grotesk';
-        font-style: normal;
-        font-weight: 700;
-        font-display: swap;
-        src: url('${chrome.runtime.getURL("fonts/SpaceGrotesk-Bold.ttf")}') format('truetype');
+        src: url('${browser.runtime.getURL("/fonts/space-grotesk.woff2")}') format('woff2');
       }
       @keyframes slideIn {
         from { transform: translateX(100%); opacity: 0; }

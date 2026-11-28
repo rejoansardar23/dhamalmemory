@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
-import { spawn } from "child_process"
-import path from "path"
+import { spawn } from "node:child_process"
+import path from "node:path"
 
 const args = process.argv.slice(2)
 const filter = args[0] // e.g., "typescript", "python", "integrations", or specific file
@@ -73,6 +73,10 @@ async function runTest(test: TestFile): Promise<boolean> {
 			env: { ...process.env },
 		})
 
+		proc.on("error", (error) => {
+			console.error(`Could not start ${test.name}: ${error.message}`)
+			resolve(false)
+		})
 		proc.on("close", (code) => {
 			resolve(code === 0)
 		})
@@ -95,7 +99,9 @@ async function main() {
 	if (tests.length === 0) {
 		console.log("No tests matched the filter:", filter)
 		console.log("\nAvailable tests:")
-		getTests().forEach((t) => console.log(`  - ${t.name} (${t.type})`))
+		for (const test of getTests()) {
+			console.log(`  - ${test.name} (${test.type})`)
+		}
 		process.exit(1)
 	}
 
@@ -127,4 +133,7 @@ async function main() {
 	}
 }
 
-main().catch(console.error)
+main().catch((error) => {
+	console.error(error)
+	process.exitCode = 1
+})
