@@ -3,6 +3,11 @@ import OpenAI from "openai"
 import { withSupermemory } from "@supermemory/tools/openai"
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY
+const memoryOptions = {
+	containerTag: "docs-test-openai",
+	customId: "example-chat",
+	baseUrl: process.env.SUPERMEMORY_BASE_URL,
+}
 
 async function testOpenAIWrapper() {
 	console.log("=== OpenAI SDK Wrapper ===")
@@ -15,11 +20,12 @@ async function testOpenAIWrapper() {
 	const openai = new OpenAI()
 
 	// Basic wrapper
-	const client = withSupermemory(openai, "docs-test-openai")
+	withSupermemory(openai, memoryOptions)
 	console.log("✓ withSupermemory basic")
 
 	// With options
-	const clientWithOptions = withSupermemory(openai, "docs-test-openai", {
+	withSupermemory(openai, {
+		...memoryOptions,
 		mode: "full",
 		addMemory: "always",
 		verbose: true,
@@ -36,7 +42,8 @@ async function testChatCompletion() {
 	}
 
 	const openai = new OpenAI()
-	const client = withSupermemory(openai, "docs-test-openai", {
+	const client = withSupermemory(openai, {
+		...memoryOptions,
 		mode: "full",
 		addMemory: "always",
 	})
@@ -83,4 +90,7 @@ async function main() {
 	console.log("✅ All OpenAI SDK tests passed!")
 }
 
-main().catch(console.error)
+main().catch((error) => {
+	console.error(error)
+	process.exitCode = 1
+})

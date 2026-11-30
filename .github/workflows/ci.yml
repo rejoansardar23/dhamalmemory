@@ -16,12 +16,11 @@ jobs:
   quality-checks:
     name: Quality Checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Setup Node.js
@@ -60,38 +59,34 @@ jobs:
           .venv/bin/python -m py_compile server.py
           .venv/bin/python -c "import server"
 
-      - name: Run Tools unit tests
-        run: bun run --cwd packages/tools test:unit
+      - name: Check workspace types
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: bun run check-types --concurrency=2 --continue=always
 
-      - name: Build Tools package
-        run: bun run --cwd packages/tools build
-
-      - name: Run AI SDK type checking
-        run: bun run --cwd packages/ai-sdk check-types
+      - name: Run Tools tests
+        run: bun run --cwd packages/tools test --run
 
       - name: Run AI SDK unit tests
         run: bun run --cwd packages/ai-sdk test:unit
 
-      - name: Build AI SDK package
-        run: bun run --cwd packages/ai-sdk build
-
-      - name: Run SDK Playground type checking
-        run: bun run --cwd apps/sdk-playground check-types:app
-
-      - name: Build SDK Playground
-        env:
-          NEXT_TELEMETRY_DISABLED: '1'
-        run: bun run --cwd apps/sdk-playground build:app
-
-      - name: Run Memory Graph type checking
-        run: bun run --cwd packages/memory-graph check-types
-
       - name: Run Memory Graph unit tests
         run: bun run --cwd packages/memory-graph test
 
-      # Branch creation and history replacement may leave the checkout without a comparison commit.
-      - name: Run Biome CI (format & lint on changed files)
-        if: github.event_name == 'pull_request' || (github.event.created == false && github.event.forced == false)
+      - name: Run MCP unit tests
+        run: bun run --cwd apps/mcp test:unit
+
+      - name: Run Web, extension, and validation unit tests
+        run: |
+          (cd apps/web && bun test ./lib)
+          (cd apps/browser-extension && bun test ./utils)
+          (cd packages/validation && bun test ./api.test.ts)
+
+      - name: Build workspace packages
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: bun x --no-install biome ci --changed --since="$BASE_SHA" --no-errors-on-unmatched
+          NEXT_TELEMETRY_DISABLED: '1'
+          TURBO_TELEMETRY_DISABLED: '1'
+        run: bun run build --concurrency=2 --continue=always
+
+      - name: Run Biome CI
+        run: bun x --no-install biome ci

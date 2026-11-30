@@ -154,6 +154,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 	const { orientation } = useCarousel()
 
 	return (
+		// biome-ignore lint/a11y/useSemanticElements: WAI-ARIA carousel slides use a group, which is not a form fieldset.
 		<div
 			aria-roledescription="slide"
 			className={cn(

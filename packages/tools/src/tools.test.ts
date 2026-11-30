@@ -8,18 +8,10 @@ import type { SupermemoryToolsConfig } from "./types"
 import "dotenv/config"
 
 describe("@supermemory/tools", () => {
-	// Required API keys - tests will fail if not provided
-	const testApiKey = process.env.SUPERMEMORY_API_KEY
-	const testOpenAIKey = process.env.OPENAI_API_KEY
-
-	if (!testApiKey) {
-		throw new Error(
-			"SUPERMEMORY_API_KEY environment variable is required for tests",
-		)
-	}
-	if (!testOpenAIKey) {
-		throw new Error("OPENAI_API_KEY environment variable is required for tests")
-	}
+	const testApiKey = process.env.SUPERMEMORY_API_KEY ?? "test-api-key"
+	const testOpenAIKey = process.env.OPENAI_API_KEY ?? "test-openai-key"
+	const hasMemoryKey = Boolean(process.env.SUPERMEMORY_API_KEY)
+	const hasModelKey = Boolean(process.env.OPENAI_API_KEY)
 
 	// Optional configuration with defaults
 	const testBaseUrl = process.env.SUPERMEMORY_BASE_URL ?? undefined
@@ -90,7 +82,7 @@ describe("@supermemory/tools", () => {
 			})
 		})
 
-		describe("AI SDK integration", () => {
+		describe.skipIf(!hasMemoryKey || !hasModelKey)("AI SDK integration", () => {
 			it("should work with AI SDK generateText", async () => {
 				const openai = createOpenAI({
 					apiKey: testOpenAIKey,
@@ -220,28 +212,34 @@ describe("@supermemory/tools", () => {
 		})
 
 		describe("new tool operations", () => {
-			it("should get profile with getProfileTool", async () => {
-				const profileTool = aiSdk.getProfileTool(testApiKey, {
-					projectId: "test-profile",
-					baseUrl: testBaseUrl,
-				})
+			it.skipIf(!hasMemoryKey)(
+				"should get profile with getProfileTool",
+				async () => {
+					const profileTool = aiSdk.getProfileTool(testApiKey, {
+						projectId: "test-profile",
+						baseUrl: testBaseUrl,
+					})
 
-				// Verify tool is a valid CoreTool from AI SDK
-				expect(profileTool).toBeDefined()
-				expect(profileTool.description).toBeDefined()
-				expect(typeof profileTool.description).toBe("string")
-			})
+					// Verify tool is a valid CoreTool from AI SDK
+					expect(profileTool).toBeDefined()
+					expect(profileTool.description).toBeDefined()
+					expect(typeof profileTool.description).toBe("string")
+				},
+			)
 
-			it("should list documents with documentListTool", async () => {
-				const listTool = aiSdk.documentListTool(testApiKey, {
-					projectId: "test-list",
-					baseUrl: testBaseUrl,
-				})
+			it.skipIf(!hasMemoryKey)(
+				"should list documents with documentListTool",
+				async () => {
+					const listTool = aiSdk.documentListTool(testApiKey, {
+						projectId: "test-list",
+						baseUrl: testBaseUrl,
+					})
 
-				expect(listTool).toBeDefined()
-				expect(listTool.description).toBeDefined()
-				expect(typeof listTool.description).toBe("string")
-			})
+					expect(listTool).toBeDefined()
+					expect(listTool.description).toBeDefined()
+					expect(typeof listTool.description).toBe("string")
+				},
+			)
 
 			it("should create documentDeleteTool", async () => {
 				const deleteTool = aiSdk.documentDeleteTool(testApiKey, {
@@ -376,7 +374,7 @@ describe("@supermemory/tools", () => {
 			})
 		})
 
-		describe("memory operations", () => {
+		describe.skipIf(!hasMemoryKey)("memory operations", () => {
 			it("should search memories", async () => {
 				const searchFunction = openAi.createSearchMemoriesFunction(testApiKey, {
 					projectId: "test-search",

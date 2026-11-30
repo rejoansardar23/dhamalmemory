@@ -186,6 +186,7 @@ describe("SupermemoryInputProcessor", () => {
 			const messages: MastraDBMessage[] = [createMessage("user", "Hello")]
 
 			const args: ProcessInputArgs = {
+				state: {},
 				messages,
 				systemMessages: [],
 				messageList,
@@ -222,6 +223,7 @@ describe("SupermemoryInputProcessor", () => {
 			const messages: MastraDBMessage[] = [createMessage("user", "Hello")]
 
 			const args1: ProcessInputArgs = {
+				state: {},
 				messages,
 				systemMessages: [],
 				messageList: createMockMessageList(),
@@ -233,6 +235,7 @@ describe("SupermemoryInputProcessor", () => {
 			expect(fetchMock).toHaveBeenCalledTimes(1)
 
 			const args2: ProcessInputArgs = {
+				state: {},
 				messages,
 				systemMessages: [],
 				messageList: createMockMessageList(),
@@ -265,6 +268,7 @@ describe("SupermemoryInputProcessor", () => {
 			})
 
 			const args1: ProcessInputArgs = {
+				state: {},
 				messages: [createMessage("user", "First message")],
 				systemMessages: [],
 				messageList: createMockMessageList(),
@@ -276,6 +280,7 @@ describe("SupermemoryInputProcessor", () => {
 			expect(fetchMock).toHaveBeenCalledTimes(1)
 
 			const args2: ProcessInputArgs = {
+				state: {},
 				messages: [createMessage("user", "Different message")],
 				systemMessages: [],
 				messageList: createMockMessageList(),
@@ -297,6 +302,7 @@ describe("SupermemoryInputProcessor", () => {
 
 			const messageList = createMockMessageList()
 			const args: ProcessInputArgs = {
+				state: {},
 				messages: [],
 				systemMessages: [],
 				messageList,
@@ -328,6 +334,7 @@ describe("SupermemoryInputProcessor", () => {
 
 			const messageList = createMockMessageList()
 			const args: ProcessInputArgs = {
+				state: {},
 				messages: [createMessage("user", "Hello")],
 				systemMessages: [],
 				messageList,
@@ -355,6 +362,7 @@ describe("SupermemoryInputProcessor", () => {
 			})
 
 			const args: ProcessInputArgs = {
+				state: {},
 				messages: [createMessage("user", "Hello")],
 				systemMessages: [],
 				messageList: createMockMessageList(),
@@ -384,6 +392,7 @@ describe("SupermemoryInputProcessor", () => {
 			requestContext.set(MASTRA_THREAD_ID_KEY, "ctx-thread-456")
 
 			const args: ProcessInputArgs = {
+				state: {},
 				messages: [createMessage("user", "Hello")],
 				systemMessages: [],
 				messageList: createMockMessageList(),
@@ -427,6 +436,7 @@ describe("SupermemoryInputProcessor", () => {
 
 			const messageList = createMockMessageList()
 			const args: ProcessInputArgs = {
+				state: {},
 				messages,
 				systemMessages: [],
 				messageList,
@@ -495,6 +505,7 @@ describe("SupermemoryOutputProcessor", () => {
 			]
 
 			const args: ProcessOutputResultArgs = {
+				state: {},
 				messages,
 				messageList: createMockMessageList(),
 				abort: vi.fn() as never,
@@ -532,6 +543,7 @@ describe("SupermemoryOutputProcessor", () => {
 			})
 
 			const args: ProcessOutputResultArgs = {
+				state: {},
 				messages: [
 					createMessage("user", "Hello"),
 					createMessage("assistant", "Hi!"),
@@ -560,6 +572,7 @@ describe("SupermemoryOutputProcessor", () => {
 			})
 
 			const args: ProcessOutputResultArgs = {
+				state: {},
 				messages: [
 					createMessage("user", "Hello"),
 					createMessage("assistant", "Hi!"),
@@ -595,6 +608,7 @@ describe("SupermemoryOutputProcessor", () => {
 			requestContext.set(MASTRA_THREAD_ID_KEY, "ctx-thread-789")
 
 			const args: ProcessOutputResultArgs = {
+				state: {},
 				messages: [
 					createMessage("user", "Hello"),
 					createMessage("assistant", "Hi!"),
@@ -629,6 +643,7 @@ describe("SupermemoryOutputProcessor", () => {
 			})
 
 			const args: ProcessOutputResultArgs = {
+				state: {},
 				messages: [
 					createMessage("user", "Hello"),
 					createMessage("assistant", "Hi!"),
@@ -668,6 +683,7 @@ describe("SupermemoryOutputProcessor", () => {
 			]
 
 			const args: ProcessOutputResultArgs = {
+				state: {},
 				messages,
 				messageList: createMockMessageList(),
 				abort: vi.fn() as never,
@@ -723,6 +739,7 @@ describe("SupermemoryOutputProcessor", () => {
 			]
 
 			const args: ProcessOutputResultArgs = {
+				state: {},
 				messages,
 				messageList: createMockMessageList(),
 				abort: vi.fn() as never,
@@ -753,6 +770,7 @@ describe("SupermemoryOutputProcessor", () => {
 			})
 
 			const args: ProcessOutputResultArgs = {
+				state: {},
 				messages: [
 					createMessage("user", "Hello"),
 					createMessage("assistant", "Hi!"),
@@ -775,6 +793,7 @@ describe("SupermemoryOutputProcessor", () => {
 			})
 
 			const args: ProcessOutputResultArgs = {
+				state: {},
 				messages: [],
 				messageList: createMockMessageList(),
 				abort: vi.fn() as never,

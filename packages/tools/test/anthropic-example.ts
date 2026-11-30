@@ -5,7 +5,10 @@
  */
 
 import Anthropic from "@anthropic-ai/sdk"
-import { createClaudeMemoryTool } from "./claude-memory"
+import {
+	createClaudeMemoryTool,
+	type MemoryCommand,
+} from "../src/claude-memory"
 import "dotenv/config"
 
 /**
@@ -37,7 +40,7 @@ async function chatWithMemoryTool() {
 	})
 
 	// Conversation messages
-	const messages: Anthropic.Messages.MessageParam[] = [
+	const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [
 		{
 			role: "user",
 			content:
@@ -45,7 +48,7 @@ async function chatWithMemoryTool() {
 		},
 	]
 
-	console.log("💬 User:", messages[0].content)
+	console.log("💬 User:", messages[0]?.content)
 	console.log("\n🔄 Sending to Claude with memory tool...")
 
 	try {
@@ -66,20 +69,21 @@ async function chatWithMemoryTool() {
 		console.log("📥 Claude responded:")
 
 		// Process the response
-		const toolResults: Anthropic.Messages.ToolResultBlockParam[] = []
+		const toolResults: Anthropic.Beta.Messages.BetaToolResultBlockParam[] = []
 
 		for (const block of response.content) {
 			if (block.type === "text") {
 				console.log("💭", block.text)
 			} else if (block.type === "tool_use" && block.name === "memory") {
 				console.log("🔧 Claude is using memory tool:")
-				console.log("   Command:", block.input.command)
-				console.log("   Path:", block.input.path)
+				const command = block.input as MemoryCommand
+				console.log("   Command:", command.command)
+				console.log("   Path:", command.path)
 
 				// Handle the memory tool call
-				const memoryResult = await memoryTool.handleCommand(block.input as any)
+				const memoryResult = await memoryTool.handleCommand(command)
 
-				const toolResult: Anthropic.Messages.ToolResultBlockParam = {
+				const toolResult: Anthropic.Beta.Messages.BetaToolResultBlockParam = {
 					type: "tool_result",
 					tool_use_id: block.id,
 					content: memoryResult.success
@@ -139,13 +143,12 @@ async function chatWithMemoryTool() {
 					console.log("💭", block.text)
 				} else if (block.type === "tool_use" && block.name === "memory") {
 					console.log("🔧 Claude is using memory tool again:")
-					console.log("   Command:", block.input.command)
-					console.log("   Path:", block.input.path)
+					const command = block.input as MemoryCommand
+					console.log("   Command:", command.command)
+					console.log("   Path:", command.path)
 
 					// Handle additional memory tool calls
-					const memoryResult = await memoryTool.handleCommand(
-						block.input as any,
-					)
+					const memoryResult = await memoryTool.handleCommand(command)
 					console.log(
 						"📊 Memory operation result:",
 						memoryResult.success ? "✅ Success" : "❌ Failed",
@@ -181,7 +184,7 @@ async function testMemoryOperations() {
 		memoryContainerTag: "claude_memory_direct",
 	})
 
-	const testCases = [
+	const testCases: { name: string; command: MemoryCommand }[] = [
 		{
 			name: "View empty memory directory",
 			command: { command: "view" as const, path: "/memories" },

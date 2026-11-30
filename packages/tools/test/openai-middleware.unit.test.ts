@@ -26,10 +26,11 @@ describe("OpenAI middleware memory context", () => {
 				}),
 			}),
 		)
-		const originalCreate = vi.fn(() =>
-			Object.assign(Promise.resolve({ choices: [] }), {
-				asResponse: async () => new Response(),
-			}),
+		const originalCreate = vi.fn(
+			(_request: OpenAI.Chat.Completions.ChatCompletionCreateParams) =>
+				Object.assign(Promise.resolve({ choices: [] }), {
+					asResponse: async () => new Response(),
+				}),
 		)
 		const client = {
 			chat: { completions: { create: originalCreate } },
@@ -54,7 +55,7 @@ describe("OpenAI middleware memory context", () => {
 		})
 
 		const forwarded = originalCreate.mock.calls[0]?.[0]
-		const content = String(forwarded.messages[0].content)
+		const content = String(forwarded?.messages[0]?.content ?? "")
 		expect(content).toContain("Be helpful.")
 		expect(content).toContain("Fresh profile fact")
 		expect(content).not.toContain("Stale profile fact")

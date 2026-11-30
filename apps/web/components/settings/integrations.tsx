@@ -1,5 +1,6 @@
 "use client"
 
+import { extractCreatedKey } from "@/lib/api-key-result"
 import { dmSans125ClassName } from "@/lib/fonts"
 import { analytics } from "@/lib/analytics"
 import { cn } from "@lib/utils"
@@ -144,15 +145,16 @@ export default function Integrations() {
 
 	const createApiKeyMutation = useMutation({
 		mutationFn: async () => {
+			if (!org?.id) throw new Error("Organization ID is required")
 			const res = await authClient.apiKey.create({
 				metadata: {
-					organizationId: org?.id,
+					organizationId: org.id,
 					type: "ios-shortcut",
 				},
 				name: `ios-${generateId().slice(0, 8)}`,
-				prefix: `sm_${org?.id}_`,
+				prefix: `sm_${org.id}_`,
 			})
-			return res.key
+			return extractCreatedKey(res)
 		},
 		onSuccess: (key) => {
 			setApiKey(key)
@@ -181,10 +183,7 @@ export default function Integrations() {
 				name: `raycast-${generateId().slice(0, 8)}`,
 				prefix: `sm_${org.id}_`,
 			})
-			if (res.error)
-				throw new Error(res.error.message ?? "Failed to create API key")
-			if (!res.data?.key) throw new Error("API key missing from response")
-			return res.data.key
+			return extractCreatedKey(res)
 		},
 		onSuccess: (key) => {
 			setRaycastApiKey(key)

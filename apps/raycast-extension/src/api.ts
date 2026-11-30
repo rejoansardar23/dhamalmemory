@@ -71,7 +71,7 @@ class AuthenticationError extends Error {
 }
 
 function getApiKey(): string {
-	const { apiKey } = getPreferenceValues<Preferences>()
+	const { apiKey } = getPreferenceValues<{ apiKey: string }>()
 	return apiKey
 }
 

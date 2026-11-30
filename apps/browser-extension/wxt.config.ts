@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite"
 import { defineConfig, type WxtViteConfig } from "wxt"
 
 const require = createRequire(import.meta.url)
+const spaceGroteskPath = "fonts/space-grotesk.woff2"
 
 function reactPackageRoot(pkg: "react" | "react-dom"): string {
 	return path.dirname(require.resolve(`${pkg}/package.json`))
@@ -26,6 +27,27 @@ export default defineConfig({
 				include: ["react", "react-dom", "@tanstack/react-query"],
 			},
 		}) as WxtViteConfig,
+	hooks: {
+		"prepare:publicPaths": (_wxt, paths) => {
+			paths.push(spaceGroteskPath)
+		},
+		"build:publicAssets": (_wxt, files) => {
+			files.push(
+				{
+					absoluteSrc: require.resolve(
+						"@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2",
+					),
+					relativeDest: spaceGroteskPath,
+				},
+				{
+					absoluteSrc: require.resolve(
+						"@fontsource-variable/space-grotesk/LICENSE",
+					),
+					relativeDest: "fonts/Space-Grotesk-OFL.txt",
+				},
+			)
+		},
+	},
 	manifest: {
 		name: "supermemory",
 		homepage_url: "https://supermemory.ai",
@@ -49,7 +71,7 @@ export default defineConfig({
 		],
 		web_accessible_resources: [
 			{
-				resources: ["new_logo.png", "fonts/*.ttf"],
+				resources: ["new_logo.png", spaceGroteskPath],
 				matches: ["<all_urls>"],
 			},
 		],
